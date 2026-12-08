@@ -16,18 +16,8 @@ bars('rentbars', [['區域最低', 734], ['區域中位數', 1157], ['區域平�
 bars('agebars', [['19歲以下', 22], ['20–29歲', 20], ['30–39歲', 21], ['40–49歲', 21], ['50歲以上', 17]], 100, '%');
 bars('flowbars', [['流動人口', 53], ['全時段', 26], ['白天', 12], ['夜晚', 9]], 100, '%');
 
-const timeButtons = [...document.querySelectorAll('[data-day]')];
-function showTimes(day) {
-  for (const button of timeButtons) button.setAttribute('aria-pressed', button.dataset.day === day);
-  const periods = [['17:00～22:00', '主要尖峰'], ['11:00～14:00', '次要尖峰'],
-    ['06:00～10:00', '晨間離峰'], ['15:00～16:00', '下午離峰'], ['23:00～05:00', '深夜最低']];
-  byId('timing').innerHTML = `<strong>${day}來客時段排序</strong><ol class="timing-list">${periods
-    .map(([period, label]) => `<li>${period}｜${label}</li>`).join('')}</ol>`;
-}
-for (const button of timeButtons) button.addEventListener('click', () => showTimes(button.dataset.day));
-showTimes('平日');
-
 const competitors = [
+  ['聖德科斯', '約 3,700', 225.7, 601, '食品零售、健康選品與加購的參照'],
   ['路易莎', 7833, 98.6, 126, '連鎖咖啡、輕食與快速外帶'],
   ['怡客咖啡', 2425, 66.8, 276, '咖啡與複合餐飲'],
   ['7-ELEVEN', 22308, 264.6, 119, '即食、咖啡與便利服務'],
@@ -42,7 +32,7 @@ const competitors = [
   ['西紅柿麵食店', 698, 19, 272, '麵食']
 ];
 byId('competitors').innerHTML = competitors.map(([name, visits, sales, order, position]) =>
-  `<tr><th scope="row">${name}</th><td>${number.format(visits)}</td><td>${sales}</td><td>${order}</td><td>${position}</td></tr>`).join('');
+  `<tr><th scope="row">${name}</th><td>${typeof visits === 'number' ? number.format(visits) : visits}</td><td>${sales}</td><td>${order}</td><td>${position}</td></tr>`).join('');
 
 function renderTable(id, headers, rows) {
   byId(id).innerHTML = `<thead><tr>${headers.map(header => `<th scope="col">${header}</th>`).join('')}</tr></thead>
@@ -52,6 +42,46 @@ function renderTable(id, headers, rows) {
 const floorArea = 25;
 const initialCapital = 2700000;
 const plannedRent = 165000;
+const marketMonthlySales = 92230000;
+const goalMargin = .4;
+const staffing = { manager: 50000, fullTime: 4, monthlyWage: 35000, partTime: 2, hours: 80, hourlyWage: 220, employerRate: .22, holidayReserve: 10000 };
+const minimumWage2027 = { monthly: 30900, hourly: 205 };
+const wageBudget = staffing.manager + staffing.fullTime * staffing.monthlyWage +
+  staffing.partTime * staffing.hours * staffing.hourlyWage;
+const minimumWageComparison = staffing.manager + staffing.fullTime * minimumWage2027.monthly +
+  staffing.partTime * staffing.hours * minimumWage2027.hourly;
+const employerCosts = Math.round(wageBudget * staffing.employerRate);
+const laborBudget = wageBudget + employerCosts + staffing.holidayReserve;
+const electricBudget = 15000;
+const waterBudget = 1200;
+const utilitiesReserve = 3800;
+const utilitiesBudget = electricBudget + waterBudget + utilitiesReserve;
+function powerBill(kwh, rates) {
+  const cutoffs = [330,700,1500,3000,Infinity];
+  return rates.reduce((sum,rate,i)=>sum+Math.max(0,Math.min(kwh,cutoffs[i])-(cutoffs[i-1]||0))*rate,0);
+}
+const lowPower = powerBill(2100,[2.28,3.10,3.61,5.56,5.83]);
+const highPower = powerBill(3400,[2.71,3.76,4.46,7.08,7.43]);
+renderTable('sitecosts', ['月費用', '估算依據', '預算列支'], [
+  ['店租', '25 坪；每坪每月 6,600 元', money(plannedRent)],
+  ['電費', '月用電約 2,100–3,400 度；非夏低用量至夏月高用量約 ' + money(lowPower) + '～' + money(highPower), money(electricBudget)],
+  ['水費', '月用水約 60–120 度；連同基本費及污水費估 700～1,500 元', money(waterBudget)],
+  ['水電預留', '冷氣、烘焙尖峰和費率差異', money(utilitiesReserve)],
+  ['店租＋水電預算', '尚不包含未確認的店面管理費', money(plannedRent + utilitiesBudget)]
+]);
+const marketingBudget = 20000;
+const otherFixedBudget = 20000;
+const overheadBudget = utilitiesBudget + marketingBudget + otherFixedBudget;
+renderTable('staffing', ['每月人事項目', '估算', '費用'], [
+  ['店長 1 人', money(staffing.manager) + '／月', money(staffing.manager)],
+  ['正職 4 人', money(staffing.monthlyWage) + '／人', money(staffing.fullTime * staffing.monthlyWage)],
+  ['工讀 2 人', '每人 ' + staffing.hours + ' 小時 × ' + money(staffing.hourlyWage), money(staffing.partTime * staffing.hours * staffing.hourlyWage)],
+  ['薪資小計', '不含雇主負擔及加給', money(wageBudget)],
+  ['勞健保、職災保險與勞退', '預留薪資 22%，不是法定統一費率', money(employerCosts)],
+  ['國定假日出勤與加班', '預算預留，依實際排班結算', money(staffing.holidayReserve)],
+  ['人事成本合計', '1 店長＋4 正職＋2 工讀', money(laborBudget)],
+  ['最低工資對照（不入帳）', '店長仍 50,000 元、正職 30,900 元、工讀 205 元／時；只比較薪資', money(minimumWageComparison)]
+]);
 const funds = [
   ['押金', 330000, '按兩個月租金估算'],
   ['首期租金', plannedRent, '預付首月租金'],
@@ -67,18 +97,18 @@ renderTable('funds', ['用途', '金額', '估算依據'], [
 ]);
 renderTable('costs', ['項目', '金額', '估算依據'], [
   ['店租', money(plannedRent), '本案指定租金'],
-  ['人事', money(180000), '店長／吧台及烘焙、尖峰工讀與雇主負擔預留'],
-  ['水電管理', money(30000), '咖啡、冷藏、烘焙設備用電與管理'],
+  ['人事', money(laborBudget), '7 人輪班與雇主負擔預留'],
+  ['水電與預留', money(utilitiesBudget), '水電基準預算，另含尖峰預留'],
   ['每月行銷', money(20000), 'LINE 內容、會員與商圈活動'],
   ['其他固定費', money(20000), '清潔、維護、記帳與系統'],
-  ['合計', money(415000), '固定現金成本']
+  ['合計', money(plannedRent + laborBudget + overheadBudget), '固定現金成本']
 ]);
 
-const common = { capital: initialCapital, rent: plannedRent, labor: 180000, overhead: 70000, days: 30 };
+const common = { capital: initialCapital, rent: plannedRent, labor: laborBudget, overhead: overheadBudget, supplies: 2, days: 30 };
 const scenarios = {
-  low: { ...common, visitors: 150, conversion: 55, ticket: 180, gross: 53, fees: 5, online: 20000 },
-  base: { ...common, visitors: 250, conversion: 65, ticket: 220, gross: 60, fees: 5, online: 50000 },
-  high: { ...common, visitors: 320, conversion: 70, ticket: 240, gross: 64, fees: 4, online: 90000 }
+  low: { ...common, visitors: 150, conversion: 55, ticket: 180, gross: 53, fees: 3, online: 20000 },
+  base: { ...common, visitors: 250, conversion: 65, ticket: 220, gross: 60, fees: 3, online: 50000 },
+  high: { ...common, visitors: 320, conversion: 70, ticket: 240, gross: 64, fees: 2, online: 90000 }
 };
 const scenarioLabels = { low: '保守', base: '基準', high: '樂觀' };
 const specifications = [
@@ -88,6 +118,7 @@ const specifications = [
   ['conversion', '購買轉換率（%）', 0, 100],
   ['ticket', '門市平均客單價（元）', 0, 100000],
   ['gross', '綜合商品毛利率（%）', 0, 100],
+  ['supplies', '耗材費率（%）', 0, 100],
   ['fees', '其他變動費率（%）', 0, 100],
   ['labor', '每月人事費（元）', 0, 10000000],
   ['overhead', '每月其他固定費（元）', 0, 10000000],
@@ -100,10 +131,11 @@ function model(input) {
   const store = orders * input.ticket * input.days;
   const sales = store + input.online;
   const grossProfit = sales * input.gross / 100;
+  const supplyCost = sales * input.supplies / 100;
   const fee = sales * input.fees / 100;
   const fixed = input.rent + input.labor + input.overhead;
   const depreciation = 25000;
-  const contributionRate = (input.gross - input.fees) / 100;
+  const contributionRate = (input.gross - input.supplies - input.fees) / 100;
   const operatingCash = sales * contributionRate - fixed;
   const profit = operatingCash - depreciation;
   const breakEven = contributionRate > 0 ? (fixed + depreciation) / contributionRate : Infinity;
@@ -129,7 +161,7 @@ function model(input) {
   });
   if (payback === null && operatingCash > 0) payback = 12 + (input.capital - recovered) / operatingCash;
   if (profit <= 0 || input.capital === 0 || reserve < 0) payback = null;
-  return { orders, store, sales, grossProfit, fee, fixed, operatingCash, profit, breakEven, visitorThreshold,
+  return { orders, store, sales, grossProfit, supplyCost, fee, fixed, depreciation, operatingCash, profit, breakEven, visitorThreshold,
     reserve, cash, payback, yearProfit, roi: input.capital > 0 ? yearProfit / input.capital : NaN };
 }
 
@@ -176,6 +208,82 @@ function renderCash(result) {
 }
 
 const caseButtons = [...document.querySelectorAll('[data-case]')];
+function targetSales(input, target) {
+  const margin = (input.gross - input.supplies - input.fees) / 100;
+  const fixedIncludingDepreciation = input.rent + input.labor + input.overhead + 25000;
+  return margin > target ? Math.max(input.online, fixedIncludingDepreciation / (margin - target))
+    : (Math.abs(margin - target) < 1e-9 && fixedIncludingDepreciation === 0 ? input.online : Infinity);
+}
+const marketPct = value => (value * 100 / marketMonthlySales).toFixed(2) + '%';
+function renderSensitivity(input, m) {
+  const headcountSaving = Math.min(input.labor, 30000);
+  const rentSaving = Math.min(input.rent, 25000);
+  const cases = [
+    ['目前輸入', input],
+    ['門市營收＋10%（進店量增加）', { ...input, visitors: input.visitors * 1.1 }],
+    ['人事減 ' + money(headcountSaving), { ...input, labor: input.labor - headcountSaving }],
+    ['租金減 ' + money(rentSaving), { ...input, rent: input.rent - rentSaving }],
+    ['三項同時變動', { ...input, visitors: input.visitors * 1.1, labor: input.labor - headcountSaving, rent: input.rent - rentSaving }]
+  ];
+  renderTable('cost-swings', ['情境', '月總營收', '月營業利益', '差額', '營業利益率', '40%所需月總營收'], cases.map(([name, inputs]) => {
+    const r = model(inputs);
+    const delta = r.profit - m.profit;
+    return [name, money(r.sales), money(r.profit), (delta > 0 ? '+' : '') + money(delta),
+      r.sales ? percent(r.profit / r.sales) : '—', money(Math.ceil(targetSales(inputs, goalMargin)))];
+  }));
+  const targets = [0.01,0.02,0.03].map(share=>[percent(share), marketMonthlySales*share]);
+  renderTable('market-targets', ['門市占商圈假設', '門市月營收', '含線上的月總營收', '月營業利益'], targets.map(([label,store]) => {
+    const sales = store + input.online;
+    const contribution = (input.gross - input.supplies - input.fees) / 100;
+    return [label, money(store), money(sales), money(sales * contribution - m.fixed - m.depreciation)];
+  }));
+  const goal = targetSales(input, goalMargin);
+  renderTable('goal-sales', ['月總營收情境', '月總營收', '門市要占商圈', '門市日成交約', '營業利益率'], [
+    ['目前輸入',m.sales],['200 萬對照',2000000],['40% 利益率門檻',Math.ceil(goal)],['500 萬對照',5000000]
+  ].map(([label,sales])=>{
+    if (!Number.isFinite(sales) || sales < input.online) return [label, money(sales), '—', '—', '—'];
+    const store = sales - input.online;
+    const contribution = (input.gross - input.supplies - input.fees) / 100;
+    const profit = sales * contribution - m.fixed - m.depreciation;
+    return [label,money(sales),marketPct(store),input.ticket ? '約 ' + number.format(store/input.ticket/input.days) + ' 筆' : '—',
+      sales ? percent(profit/sales) : '—'];
+  }));
+}
+
+function renderMonthly(input, m) {
+  byId('ops-summary').innerHTML = [
+    ['月總營收', money(m.sales)], ['月人事費', money(input.labor)],
+    ['月租與水電預算', money(input.rent + utilitiesBudget)], ['月營業利益', money(m.profit), m.profit < 0]
+  ].map(resultCard).join('');
+
+  const operatingRows = [
+    ['門市營收', '進店人數 × 成交率 × 客單價 × 營業天數', money(m.store)],
+    ['線上淨營收', '獨立線上訂單，不與門市重複計入', money(input.online)],
+    ['總營收', '門市＋線上', money(m.sales)],
+    ['減：進貨成本', (100-input.gross) + '% × 總營收', money(m.sales-m.grossProfit)],
+    ['商品毛利', '營收減進貨成本，只扣一次', money(m.grossProfit)],
+    ['減：耗材', input.supplies + '% × 總營收', money(m.supplyCost)],
+    ['減：其他變動費', input.fees + '% × 總營收', money(m.fee)],
+    ['減：店租', '每月租金', money(input.rent)],
+    ['減：人事', '基準取 7 人輪班預算', money(input.labor)],
+    ...(input.overhead === overheadBudget ? [
+      ['減：電費', '月用電預算', money(electricBudget)],
+      ['減：水費', '月用水預算', money(waterBudget)],
+      ['減：水電預留', '含季節及用量差異', money(utilitiesReserve)],
+      ['減：每月行銷', '固定月費', money(marketingBudget)],
+      ['減：其餘固定費', '清潔、維護、記帳與系統', money(otherFixedBudget)]
+    ] : [['減：其他固定費', '依試算填入值', money(input.overhead)]]),
+    ['減：設備與裝潢折舊', '每月帳列費用', money(m.depreciation)],
+    ['月營業利益', '商品毛利減營運費用及折舊', money(m.profit)]
+  ];
+  renderTable('pnl', ['項目', '估算口徑', '金額'], operatingRows);
+  renderTable('diversion', ['進店減幅', '門市月營收', '門市月營收減少', '月營業利益'], [0,.05,.10,.20].map(drop => {
+    const stressed = model({ ...input, visitors: input.visitors * (1-drop) });
+    return [drop ? '減少 ' + percent(drop) : '未減少', money(stressed.store),
+      money(Math.max(0,m.store-stressed.store)), money(stressed.profit)];
+  }));
+}
+
 function calculate() {
   const fields = specifications.map(([key]) => byId(key));
   const input = Object.fromEntries(fields.map(field => [field.id, field.valueAsNumber]));
@@ -185,6 +293,10 @@ function calculate() {
   byId('finance-detail').hidden = !valid;
   if (!valid) {
     result.replaceChildren();
+    byId('ops-summary').replaceChildren();
+    byId('pnl').replaceChildren();
+    byId('diversion').replaceChildren();
+    for (const id of ['cost-swings','market-targets','goal-sales']) byId(id).replaceChildren();
     verdict.textContent = '請依各欄位的有效範圍輸入整數，再查看試算結果。';
     return;
   }
@@ -194,6 +306,7 @@ function calculate() {
     ['線上月淨營收', money(input.online)],
     ['穩態月總營收', money(m.sales)],
     ['月商品毛利', money(m.grossProfit)],
+    ['月耗材費', money(m.supplyCost)],
     ['月其他變動費', money(m.fee)],
     ['月固定現金成本', money(m.fixed)],
     ['穩態月營運現金流', money(m.operatingCash), m.operatingCash < 0],
@@ -212,6 +325,8 @@ function calculate() {
   else if (firstShortfall >= 0) verdict.textContent = `第 ${firstShortfall + 1} 月底出現現金缺口，需要補充週轉金或調整經營條件。`;
   else if (m.profit < 0) verdict.textContent = '營業利益尚未損平，需調整租金、營運規模或轉換策略。';
   else verdict.textContent = '現金餘額為正，仍須以實測、成本報價及安全週轉水位決定是否投資。';
+  renderMonthly(input, m);
+  renderSensitivity(input, m);
   renderCash(m);
 }
 

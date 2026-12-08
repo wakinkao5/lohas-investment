@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'lohas-investment-';
-const CACHE = CACHE_PREFIX + 'v1.0-release';
+const CACHE = CACHE_PREFIX + 'v1.0.1';
 const ASSETS = [
   './index.html', './style.css', './app.js', './manifest.webmanifest',
   './facade.jpg', './interior.jpg', './plan.jpg',
