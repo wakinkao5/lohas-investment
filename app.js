@@ -12,7 +12,7 @@ function bars(id, items, max, unit = '') {
     </div>`).join('');
 }
 
-bars('rentbars', [['區域最低', 734], ['區域中位數', 1157], ['區域平均', 1552], ['區域最高', 5785], ['本案指定租金', 6600]], 6600);
+bars('rentbars', [['區域最低', 734], ['區域中位數', 1157], ['區域平均', 1552], ['區域最高', 5785], ['本案試算租金', 6600]], 6600);
 bars('agebars', [['19歲以下', 22], ['20–29歲', 20], ['30–39歲', 21], ['40–49歲', 21], ['50歲以上', 17]], 100, '%');
 bars('flowbars', [['流動人口', 53], ['全時段', 26], ['白天', 12], ['夜晚', 9]], 100, '%');
 
@@ -346,23 +346,28 @@ calculate();
 const viewer = byId('viewer');
 const large = byId('large');
 const zoom = byId('zoom');
-for (const image of document.querySelectorAll('#design figure img')) {
+const largeFacade = byId('large-facade');
+let currentLarge = large;
+for (const image of document.querySelectorAll('#design figure img, #design figure .design-facade')) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.setAttribute('aria-label', '放大' + image.alt);
+  button.setAttribute('aria-label', '放大' + (image.alt || image.getAttribute('aria-label')));
   image.before(button);
   button.append(image);
   button.addEventListener('click', () => {
-    large.src = image.src;
-    large.alt = image.alt;
-    large.classList.remove('full');
+    const facade = image.matches('.design-facade');
+    large.hidden = facade;
+    largeFacade.hidden = !facade;
+    currentLarge = facade ? largeFacade : large;
+    if (!facade) { large.src = image.src; large.alt = image.alt; }
+    currentLarge.classList.remove('full');
     zoom.setAttribute('aria-pressed', 'false');
     zoom.textContent = '查看原尺寸';
     viewer.showModal();
   });
 }
 zoom.addEventListener('click', () => {
-  const full = large.classList.toggle('full');
+  const full = currentLarge.classList.toggle('full');
   zoom.setAttribute('aria-pressed', full);
   zoom.textContent = full ? '符合視窗' : '查看原尺寸';
 });
