@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "樂活e棧｜實體體驗店投資經營企劃",
+  "short_name": "樂活e棧",
+  "description": "萬芳生活圈實體體驗店投資企劃",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9f6ef",
+  "theme_color": "#253e34",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
