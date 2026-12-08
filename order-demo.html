@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#233c32">
+<title>樂活 e 棧｜店內掃碼點餐展示</title>
+<style>
+:root{--forest:#223c32;--ink:#27342b;--leaf:#4b6a59;--paper:#fbf7ed;--cream:#f1e7d4;--light:#fffdf7;--line:#e3d7c4;--rust:#974d35;--earth:#af7954;--muted:#625d51}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #a4763b;outline-offset:3px}
+a{color:var(--forest)}[hidden]{display:none!important}.wrap{max-width:1140px;margin:auto;padding-inline:clamp(18px,4vw,38px)}
+.mast{background:var(--forest);color:white}.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:13px}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;letter-spacing:.04em}.mark{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#f0d6af;color:var(--forest);font-family:Georgia,serif;font-size:25px}.badge{font-size:.77rem;font-weight:750;line-height:1.3;border-radius:999px;background:#f4dbc0;color:#683a28;padding:7px 11px;white-space:nowrap}
+.hero{background:var(--cream);padding-block:27px 32px}.hero-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(18px,4vw,48px);align-items:center}.hero img{display:block;border-radius:15px;width:100%;height:240px;object-fit:cover;object-position:center 55%;box-shadow:0 5px 18px #3a2a1c21}.hero figure{margin:0}.hero figcaption{font-size:.71rem;color:var(--muted);margin-top:5px}
+.eyebrow{font-size:.78rem;letter-spacing:.13em;color:var(--rust);font-weight:800}h1,h2,h3,p{margin:0}h1{color:var(--forest);font-weight:850;line-height:1.15;font-size:clamp(2.2rem,5.7vw,4rem);letter-spacing:-.035em;margin-block:8px 13px}.hero p{font-size:1.04rem;color:#454b3a;max-width:32rem}
+.hero small{display:inline-block;margin-top:12px;color:#624637}.process{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.process span{font-size:.76rem;background:#fffaf1;border:1px solid var(--line);padding:3px 8px;border-radius:5px}
+.notice{margin:20px auto 0;padding:11px 14px;background:#f4e4d8;border-left:4px solid var(--rust);border-radius:6px;font-size:.91rem}.notice strong{color:#703925}
+.shop{display:grid;grid-template-columns:minmax(0,2fr) minmax(242px,1fr);align-items:start;gap:22px;padding-top:20px;padding-bottom:24px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--light);color:var(--forest);font-size:.88rem;min-height:40px}.pill[aria-pressed="true"]{color:white;background:var(--forest);border-color:var(--forest)}
+.titlebar{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.titlebar small{color:var(--muted);font-size:.81rem}h2{color:var(--forest);font-size:1.43rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:12px;background:var(--light);border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;flex-direction:column;justify-content:space-between;min-width:0}.type{font-size:.71rem;color:var(--rust);font-weight:800;letter-spacing:.08em}.tile h3{font-size:1rem;margin-top:2px;color:var(--forest);overflow-wrap:anywhere}.tile p{font-size:.79rem;color:var(--muted)}.under{display:flex;align-items:center;justify-content:space-between;gap:4px}.price,.linevalue,strong.sum{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800;color:var(--forest)}
+.action,.add{background:var(--forest);color:white;border:none;border-radius:8px;font-weight:750}.add{font-size:.79rem;min-height:39px;padding:5px 9px;white-space:nowrap}.action{padding:9px 13px;min-height:44px}
+.cart{border:1px solid var(--line);padding:15px;border-radius:14px;background:var(--light);position:sticky;top:10px}.cart h2{margin-bottom:3px}.cart small{display:block;color:var(--muted);font-size:.78rem}.cartlist{margin-block:10px}.cart-empty{background:var(--cream);border-radius:8px;padding:9px;font-size:.88rem}.cartline{padding-block:8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:.86rem}.cartline p{max-width:14em}.counter{white-space:nowrap;display:flex;align-items:center;gap:4px}.counter button{width:30px;height:34px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--forest);font-weight:800}
+.total{display:flex;justify-content:space-between;gap:10px;margin:9px 0;padding-top:4px}.cart .action{width:100%;margin-top:3px}.action:disabled{opacity:.48;cursor:not-allowed}.status{display:block;margin-top:8px;color:#7b3b27;font-weight:750;font-size:.84rem}.clear{border:0;text-decoration:underline;color:var(--forest);background:transparent;margin-top:5px;padding:4px 0}
+.selection{background:#edf0e7;border-block:1px solid #dce3d7;padding:25px 0 29px}.selection p,.foot{font-size:.87rem;color:#4f5948}.selection .grid{margin-top:11px;grid-template-columns:repeat(4,minmax(0,1fr))}.selection .tile{background:#fdfdf7;font-size:.9rem;gap:6px}.selection .code{font-size:.73rem;color:var(--muted)}
+.foot{padding-block:21px 26px}.jump{display:none}#menu,#cart{scroll-margin-top:12px}.assistive{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:760px){.hero-layout,.shop{grid-template-columns:minmax(0,1fr)}.hero img{height:180px}.hero{padding:20px 0}.cart{position:static}.selection .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jump{display:inline-block;margin-top:11px;font-size:.86rem;font-weight:800}.shop{gap:16px}}
+@media(max-width:365px){.wrap{padding-inline:13px}.grid{gap:7px}.tile{padding:9px}.add{padding-inline:6px}.tile h3{font-size:.92rem}}
+@media print{.mast,.hero,.filters,.cart,.jump,.add,.status{display:none!important}.shop{display:block}.tile{break-inside:avoid}.selection .grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">e</span>樂活 e 棧</div><span class="badge">店內點餐展示・A03</span></div></header>
+<main>
+<section class="hero"><div class="wrap hero-layout"><div>
+<div class="eyebrow">LOHAS E-STATION / TABLE ORDER DEMO</div>
+<h1>慢慢選，<br>我們準備好。</h1>
+<p>京都風咖啡、烘焙甜點與伴手選品。這是坐下掃碼後，顧客手機上會看到的畫面。</p>
+<div class="process" aria-label="展示流程"><span>1｜看菜單</span><span>2｜選餐點</span><span>3｜看預覽</span></div>
+<small>桌號 A03 是示意；未連接門市或收銀系統。</small>
+</div><figure><img alt="樂活 e 棧木質店內與烘焙陳列設計示意" width="420" height="240" src="interior.jpg"><figcaption>店內概念示意，非營業現場。</figcaption></figure></div></section>
+<div class="wrap"><p class="notice"><strong>課堂展示：</strong>菜單價格為規劃示意。試點餐只在這個畫面計算，不會送單、扣款或蒐集個資。</p></div>
+<div class="wrap shop">
+<section id="menu" aria-labelledby="menu-title">
+<div class="titlebar"><h2 id="menu-title">店內菜單</h2><small>規劃示意價｜新臺幣</small></div>
+<a class="jump" id="jump" href="#cart">看試點餐清單（0）</a>
+<div class="filters" id="filters" aria-label="餐點分類"></div>
+<div id="items" class="grid"></div>
+<noscript><p>請使用 Safari、Chrome 或 Edge 開啟此檔，才能操作試點餐清單。</p></noscript>
+</section>
+<aside class="cart" id="cart" aria-labelledby="cart-title"><h2 id="cart-title">試點餐清單</h2><small>A03 桌｜不會通知店家</small>
+<div class="cartlist" id="cartlist"></div><div class="total"><span>示意合計</span><strong id="total" class="sum">0 元</strong></div>
+<button class="action" id="review" disabled>預覽示意單</button><button class="clear" id="clear" hidden>清空試點餐</button>
+<output id="confirmation" class="status" aria-live="polite"></output><span id="feedback" class="assistive" aria-live="polite"></span></aside>
+</div>
+<section class="selection" aria-labelledby="picks-title"><div class="wrap"><div class="titlebar"><h2 id="picks-title">伴手選品｜只展示，不加入清單</h2></div>
+<p>從提供的商品表挑 4 款。以下是公開通路整盒／整顆參考價，並非本店售價或庫存。</p>
+<div class="grid" id="picks"></div></div></section>
+<footer class="wrap foot">樂活 e 棧｜商圈經營與商店規劃・OMO 課堂展示　·　<a href="./#product">看正式企劃的商品策略</a></footer>
+</main>
+<script>
+'use strict';
+const catalog = Object.freeze([
+ ['americano','咖啡飲品','美式咖啡',95,'咖啡日常款'],['latte','咖啡飲品','經典拿鐵',135,'奶香咖啡'],['matcha','咖啡飲品','抹茶拿鐵',150,'抹茶與牛奶'],
+ ['croissant','烘焙甜點','奶油可頌',75,'外帶烘焙'],['roll','烘焙甜點','海鹽奶油捲',80,'鹹甜搭配'],['pudding','烘焙甜點','焦糖布丁',110,'冷藏甜點'],
+ ['latte-set','搭配套餐','經典拿鐵＋海鹽奶油捲',200,'午間快取示意'],['matcha-set','搭配套餐','抹茶拿鐵＋焦糖布丁',235,'午後搭配示意']
+]);
+const picks = Object.freeze([
+ ['L0386','香蕉核桃蛋糕','6 吋／1 顆','579 元'],['L0373','就是單純乳酪蛋糕','6 吋／1 顆','685 元'],['L0393','醇濃伯爵生乳蛋糕捲','440 公克／1 條','899 元'],['L0246','紅豆麻糬酥禮盒','8 入／1 盒','829–979 元']
+]);
+const filterNames=['全部','咖啡飲品','烘焙甜點','搭配套餐'];
+let active='全部'; const cart=new Map();
+const byId=id=>document.getElementById(id);
+const money=n=>Intl.NumberFormat('zh-TW').format(n)+' 元';
+const pickById=id=>catalog.find(row=>row[0]===id);
+const priceTotal=()=>catalog.reduce((s,[id,,,price])=>s+(cart.get(id)||0)*price,0);
+const countTotal=()=>[...cart.values()].reduce((a,b)=>a+b,0);
+function buildFilters(){
+ byId('filters').innerHTML=filterNames.map(f=>'<button type="button" class="pill" data-filter="'+f+'" aria-pressed="'+(f===active)+'">'+f+'</button>').join('');
+}
+function renderMenu(){
+ byId('items').innerHTML=catalog.filter(p=>active==='全部'||p[1]===active).map(([id,type,name,price,blurb])=>
+  '<article class="tile"><div><span class="type">'+type+'</span><h3>'+name+'</h3><p>'+blurb+'</p></div><div class="under"><span class="price">'+money(price)+'</span><button type="button" class="add" data-add="'+id+'" aria-label="加入'+name+'">＋加入</button></div></article>').join('');
+}
+function change(id,delta){
+ const row=pickById(id);if(!row)return;
+ const qty=Math.max(0,Math.min(9,(cart.get(id)||0)+delta));
+ if(qty)cart.set(id,qty);else cart.delete(id);
+ byId('confirmation').textContent='';renderCart();
+ byId('feedback').textContent=row[2]+' '+qty+' 份；目前共 '+countTotal()+' 份';
+}
+function renderCart(){
+ byId('cartlist').innerHTML=cart.size?catalog.filter(p=>cart.has(p[0])).map(([id,,name,price])=>{
+ const q=cart.get(id);
+ return '<div class="cartline"><div><p>'+name+'</p><span class="linevalue">'+money(price*q)+'</span></div><div class="counter"><button type="button" data-id="'+id+'" data-step="-1" aria-label="減少'+name+'">−</button><span>'+q+'</span><button type="button" data-id="'+id+'" data-step="1" '+(q>=9?'disabled ':'')+'aria-label="增加'+name+'">＋</button></div></div>';
+ }).join(''):'<p class="cart-empty">先從菜單加入一道餐點。</p>';
+ byId('total').textContent=money(priceTotal());
+ byId('jump').textContent='看試點餐清單（'+countTotal()+'）';
+ byId('review').disabled=!cart.size;byId('clear').hidden=!cart.size;
+}
+byId('filters').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-filter]');if(!b)return;
+ active=b.dataset.filter;
+ for(const btn of byId('filters').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.filter===active));
+ renderMenu();
+});
+byId('items').addEventListener('click',e=>{const b=e.target.closest('button[data-add]');if(b)change(b.dataset.add,1)});
+byId('cartlist').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-step]');if(!b)return;
+ const {id,step}=b.dataset;change(id,Number(step));
+ (byId('cartlist').querySelector('button[data-id="'+id+'"][data-step="'+step+'"]:not(:disabled)')||byId('cartlist').querySelector('button')||document.querySelector('#filters button[aria-pressed="true"]')).focus();
+});
+byId('clear').addEventListener('click',()=>{cart.clear();byId('confirmation').textContent='';renderCart();byId('feedback').textContent='清單已清空';document.querySelector('#filters button[aria-pressed="true"]').focus()});
+byId('review').addEventListener('click',()=>{if(cart.size)byId('confirmation').textContent='展示完成｜A03 桌，'+countTotal()+' 份，'+money(priceTotal())+'。未送出、未付款。'});
+byId('picks').innerHTML=picks.map(([code,name,spec,val])=>'<article class="tile"><span class="type">值得到店看樣</span><h3>'+name+'</h3><p>'+spec+'</p><span class="price">'+val+'</span><span class="code">'+code+'・通路參考</span></article>').join('');
+buildFilters();renderMenu();renderCart();
+</script>
+</body></html>

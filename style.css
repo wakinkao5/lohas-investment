@@ -160,3 +160,10 @@ dialog::backdrop{background:#101c17bd}
 .hero-facade{container-type:size}
 .hero-facade svg{position:absolute;left:50%;top:70%;width:max(100cqw,calc(100cqh * 1318 / 1193));height:auto;transform:translate(-50%,-70%)}
 @media(max-width:640px){.hero-facade svg{left:60%;top:75%;transform:translate(-60%,-75%)}}
+
+/* V1.0.3: QR ordering showroom. */
+.order-showcase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;margin-top:1rem;background:#fff8e9}
+.order-showcase p{max-width:38rem;margin:.45em 0 .85em}
+.order-qr{display:inline-flex;padding:4px;background:#fff;border:1px solid #e0d2b9;border-radius:8px}
+.order-qr svg{display:block}
+@media(max-width:520px){.order-showcase{grid-template-columns:1fr}}
