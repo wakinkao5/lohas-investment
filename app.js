@@ -12,33 +12,6 @@ function bars(id, items, max, unit = '') {
     </div>`).join('');
 }
 
-function renderGovernmentPopulation() {
-  const charts = [
-    ['年齡分布', [['19歲以下',13],['20～29歲',11],['30～39歲',14],['40～49歲',16],['50歲以上',47]]],
-    ['教育程度', [['博士',null],['碩士',14],['大學院校',38],['專科',13],['高中職',22],['國中初職',6],['小學',6]]],
-    ['婚姻狀況', [['未婚',35],['有偶（不同性別）',49],['有偶（相同性別）',null],['離婚（不同性別）',10],['離婚（相同性別）',null],['喪偶（不同性別）',7],['喪偶（相同性別）',null]]],
-  ];
-  const palette = ['#477a64','#ac7341','#4d7796','#81669a','#9a5749','#608587','#755e47'];
-  byId('population-donuts').innerHTML = charts.map(([name,rows]) => {
-    const sum = rows.reduce((total, row) => total + (row[1] ?? 0), 0);
-    let offset = 0;
-    const stops = rows.flatMap(([, value], idx) => {
-      if (value === null) return [];
-      const start = offset / sum * 100;
-      offset += value;
-      return [`${palette[idx]} ${start}% ${offset / sum * 100}%`];
-    }).join(', ');
-    return `<div class="card"><h4>${name}</h4><div class="population-ring" style="--ring:conic-gradient(${stops})" aria-hidden="true"></div>
-    <ul class="v104-legend population-legend">${rows.map(([label, value], idx) => `<li><i style="background:${value === null ? '#dce0d9' : palette[idx]}"></i><span>${label}</span><b>${value === null ? '原圖未標示' : value + '%'}</b></li>`).join('')}</ul></div>`;
-  }).join('');
-  // Ordinal bars from the visible rank in each original chart, not estimates of volume.
-  const periods = [['06～10', 3, '中低'], ['11～14', 4, '次高'], ['15～16', 2, '偏低'], ['17～22', 5, '最高'], ['23～05', 1, '最低']];
-  byId('population-traffic').innerHTML = ['整體','平日','假日'].map(name =>
-    `<div class="card"><h4>${name}來客時段</h4><p class="muted">各時段相對高低</p>
-    <ul class="population-times">${periods.map(([label, rank, grade]) => `<li><span>${label}</span><span class="bar" aria-hidden="true"><i style="width:${rank * 20}%"></i></span><b>${grade}</b></li>`).join('')}</ul></div>`).join('');
-}
-renderGovernmentPopulation();
-
 bars('rentbars', [['區域最低', 734], ['區域中位數', 1157], ['區域平均', 1552], ['區域最高', 5785], ['本案試算租金', 6600]], 6600);
 bars('agebars', [['19歲以下', 22], ['20–29歲', 20], ['30–39歲', 21], ['40–49歲', 21], ['50歲以上', 17]], 100, '%');
 bars('flowbars', [['流動人口', 53], ['全時段', 26], ['白天', 12], ['夜晚', 9]], 100, '%');
