@@ -167,3 +167,33 @@ dialog::backdrop{background:#101c17bd}
 .order-qr{display:inline-flex;padding:4px;background:#fff;border:1px solid #e0d2b9;border-radius:8px}
 .order-qr svg{display:block}
 @media(max-width:520px){.order-showcase{grid-template-columns:1fr}}
+
+/* V1.0.4: new revenue view only. */
+#first-year-revenue{margin-top:24px;padding-top:6px;border-top:1px solid var(--line)}
+.revenue-scroll{overflow-x:auto;padding-bottom:5px}
+#revenue-chart svg{display:block;width:100%;min-width:980px;height:auto;color:var(--ink);fill:currentColor;font-variant-numeric:tabular-nums}
+.revenue-store{fill:#477a64;background:#477a64}
+.revenue-online{fill:#9a6839;background:#9a6839}
+.revenue-breakdown{margin-top:12px}
+.revenue-breakdown h4{margin:0 0 .5rem;font-size:1.1rem}
+.revenue-stack{display:flex;height:15px;background:#e8ede4;border-radius:6px;overflow:hidden}
+.v104-legend{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem 1rem}
+.v104-legend li{display:flex;align-items:center;gap:.4rem}
+.v104-legend i{flex:0 0 .75em;width:.75em;height:.75em;border-radius:2px}
+.revenue-stages dt{font-weight:800}.revenue-stages dd{margin:0 0 .65rem}
+@media print{#revenue-chart svg{min-width:0}.revenue-breakdown{break-inside:avoid}}
+/* Separate article keeps the original section color sequence unchanged. */
+.population-section{scroll-margin-top:110px;background:#e5eeed;padding:clamp(18px,3vw,38px);border-radius:16px;margin-bottom:22px}
+.population-donuts,.population-traffic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.population-section h4{font-size:1.08rem;margin:0 0 .5rem}
+.population-ring{width:112px;aspect-ratio:1;margin:12px auto 16px;display:grid;place-items:center;border-radius:50%;background:var(--ring)}
+.population-ring::after{content:'';width:60%;aspect-ratio:1;border-radius:50%;background:#fff}
+.population-legend{display:grid;gap:.35rem;font-size:.86rem}
+.population-legend li{min-width:0}
+.population-legend b{margin-left:auto;white-space:nowrap}
+.population-times{margin:0;padding:0;list-style:none;display:grid;gap:.45rem}
+.population-times li{display:grid;align-items:center;grid-template-columns:3.3em minmax(0,1fr) 2.4em;gap:8px;font-size:.84rem}
+.population-times .bar{height:10px}.population-times b{font-size:.8rem;white-space:nowrap}
+.population-analysis{margin:14px 0}
+@media(max-width:760px){.population-donuts,.population-traffic{grid-template-columns:1fr}}
+@media print{.population-section{margin:0 0 6mm;padding:4mm;background:#fff;border:1px solid #bbc3b8}.population-section .card{break-inside:avoid}}

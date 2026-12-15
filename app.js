@@ -12,6 +12,33 @@ function bars(id, items, max, unit = '') {
     </div>`).join('');
 }
 
+function renderGovernmentPopulation() {
+  const charts = [
+    ['年齡分布', [['19歲以下',13],['20～29歲',11],['30～39歲',14],['40～49歲',16],['50歲以上',47]]],
+    ['教育程度', [['博士',null],['碩士',14],['大學院校',38],['專科',13],['高中職',22],['國中初職',6],['小學',6]]],
+    ['婚姻狀況', [['未婚',35],['有偶（不同性別）',49],['有偶（相同性別）',null],['離婚（不同性別）',10],['離婚（相同性別）',null],['喪偶（不同性別）',7],['喪偶（相同性別）',null]]],
+  ];
+  const palette = ['#477a64','#ac7341','#4d7796','#81669a','#9a5749','#608587','#755e47'];
+  byId('population-donuts').innerHTML = charts.map(([name,rows]) => {
+    const sum = rows.reduce((total, row) => total + (row[1] ?? 0), 0);
+    let offset = 0;
+    const stops = rows.flatMap(([, value], idx) => {
+      if (value === null) return [];
+      const start = offset / sum * 100;
+      offset += value;
+      return [`${palette[idx]} ${start}% ${offset / sum * 100}%`];
+    }).join(', ');
+    return `<div class="card"><h4>${name}</h4><div class="population-ring" style="--ring:conic-gradient(${stops})" aria-hidden="true"></div>
+    <ul class="v104-legend population-legend">${rows.map(([label, value], idx) => `<li><i style="background:${value === null ? '#dce0d9' : palette[idx]}"></i><span>${label}</span><b>${value === null ? '原圖未標示' : value + '%'}</b></li>`).join('')}</ul></div>`;
+  }).join('');
+  // Ordinal bars from the visible rank in each original chart, not estimates of volume.
+  const periods = [['06～10', 3, '中低'], ['11～14', 4, '次高'], ['15～16', 2, '偏低'], ['17～22', 5, '最高'], ['23～05', 1, '最低']];
+  byId('population-traffic').innerHTML = ['整體','平日','假日'].map(name =>
+    `<div class="card"><h4>${name}來客時段</h4><p class="muted">各時段相對高低</p>
+    <ul class="population-times">${periods.map(([label, rank, grade]) => `<li><span>${label}</span><span class="bar" aria-hidden="true"><i style="width:${rank * 20}%"></i></span><b>${grade}</b></li>`).join('')}</ul></div>`).join('');
+}
+renderGovernmentPopulation();
+
 bars('rentbars', [['區域最低', 734], ['區域中位數', 1157], ['區域平均', 1552], ['區域最高', 5785], ['本案試算租金', 6600]], 6600);
 bars('agebars', [['19歲以下', 22], ['20–29歲', 20], ['30–39歲', 21], ['40–49歲', 21], ['50歲以上', 17]], 100, '%');
 bars('flowbars', [['流動人口', 53], ['全時段', 26], ['白天', 12], ['夜晚', 9]], 100, '%');
@@ -157,7 +184,7 @@ function model(input) {
     }
     balance += flow;
     recovered += flow;
-    return { sales: sales * ramp, flow, balance };
+    return { sales: sales * ramp, flow, balance, ramp };
   });
   if (payback === null && operatingCash > 0) payback = 12 + (input.capital - recovered) / operatingCash;
   if (profit <= 0 || input.capital === 0 || reserve < 0) payback = null;
@@ -205,6 +232,46 @@ function renderCash(result) {
   </svg>`;
   renderTable('cash', ['月份', '營收', '營運現金流', '當月底可用現金'], result.cash.map((month, index) =>
     [`第 ${index + 1} 月`, money(month.sales), money(month.flow), money(month.balance)]));
+}
+
+function renderFirstYearRevenue(input, result) {
+  const months = result.cash;
+  byId('revenue-year').textContent = money(months.reduce((sum, month) => sum + month.sales, 0));
+  const top = 36, bottom = 225, left = 68, step = 85, width = left + months.length * step + 3;
+  const maxSales = Math.max(1, ...months.map(month => month.sales));
+  const magnitude = 10 ** Math.floor(Math.log10(maxSales / 4));
+  const candidate = maxSales / (4 * magnitude);
+  const tick = ([1, 2, 2.5, 5, 10].find(value => value >= candidate) ?? 10) * magnitude;
+  const y = value => bottom - value / (4 * tick) * (bottom - top);
+  const axis = Array.from({length: 5}, (_, i) => {
+    const amount = i * tick;
+    const pos = y(amount);
+    const label = amount >= 10000 ? +(amount / 10000).toFixed(2) + '萬' : number.format(amount);
+    return `<line x1="${left}" y1="${pos}" x2="${width - 4}" y2="${pos}" stroke="#d9dfd1"/><text x="${left - 7}" y="${pos + 4}" text-anchor="end" font-size="13">${label}</text>`;
+  }).join('');
+  const columns = months.map((month, index) => {
+    const x = left + step * (index + .5);
+    const cap = y(month.sales);
+    const storeY = y(result.store * month.ramp);
+    const ratio = Math.round(month.ramp * 100) + '%';
+    return `<g class="revenue-month" data-month="${index + 1}" data-sales="${month.sales}">
+      <title>第 ${index + 1} 月：${money(month.sales)}，達成率 ${ratio}</title>
+      <rect class="revenue-online" x="${x - 23}" y="${cap}" width="46" height="${Math.max(0, storeY - cap)}"/>
+      <rect class="revenue-store" x="${x - 23}" y="${storeY}" width="46" height="${bottom - storeY}"/>
+      <text x="${x}" y="${cap - 7}" text-anchor="middle" font-size="12" font-weight="700">${number.format(month.sales)}</text>
+      <text x="${x}" y="250" text-anchor="middle" font-size="14">第${index + 1}月</text>
+      <text x="${x}" y="270" text-anchor="middle" font-size="13">${ratio}</text></g>`;
+  }).join('');
+  byId('revenue-chart').innerHTML = `<svg viewBox="0 0 ${width} 282" role="img" aria-label="第 1 至 12 月預估營收及達成率，完整金額見下方明細">
+    <text x="4" y="18" font-size="13">營收（元）</text>${axis}${columns}</svg>`;
+  renderTable('revenue-months', ['月份', '穩態營收達成率', '預估月營收'], months.map((month, index) => [
+    `第 ${index + 1} 月`, Math.round(month.ramp * 100) + '%', money(month.sales)
+  ]));
+  const storePct = result.sales ? result.store / result.sales : 0;
+  const onlinePct = result.sales ? input.online / result.sales : 0;
+  byId('revenue-formula').textContent = `目前試算：每日 ${number.format(input.visitors)} 人 × ${number.format(input.conversion)}% × ${money(input.ticket)} × ${input.days} 天＝門市 ${money(result.store)}；加上線上 ${money(input.online)}，穩態合計 ${money(result.sales)}／月。`;
+  byId('revenue-stack').innerHTML = `<span class="revenue-store" style="width:${storePct * 100}%"></span><span class="revenue-online" style="width:${onlinePct * 100}%"></span>`;
+  byId('revenue-legend').innerHTML = `<li><i class="revenue-store"></i>門市：${money(result.store)}${result.sales ? '（' + percent(storePct) + '）' : ''}</li><li><i class="revenue-online"></i>線上：${money(input.online)}${result.sales ? '（' + percent(onlinePct) + '）' : ''}</li>`;
 }
 
 const caseButtons = [...document.querySelectorAll('[data-case]')];
@@ -328,6 +395,7 @@ function calculate() {
   renderMonthly(input, m);
   renderSensitivity(input, m);
   renderCash(m);
+  renderFirstYearRevenue(input, m);
 }
 
 byId('fields').addEventListener('input', () => {
